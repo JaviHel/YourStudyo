@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acordes | YourStudyo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/metronome.css">
+  <link rel="stylesheet" href="css/fretboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">YourStudyo</a>
+      <nav aria-label="Principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="fretboard.html" aria-current="page">Acordes</a></li>
+          <li><a href="metronome.html">Metrónomo</a></li>
+          <li><a href="planner.html">Planificador</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Acordes</h1>
+    <div class="fretboard-layout">
+      <section class="diagram-panel" aria-label="Diagrama del acorde">
+        <h2 id="chord-title">C</h2>
+        <div id="diagram"></div>
+      </section>
+      <div class="side">
+        <section aria-labelledby="h-acorde">
+          <h2 id="h-acorde">Acorde</h2>
+          <div id="chords" class="chip-row" role="group" aria-labelledby="h-acorde"></div>
+        </section>
+        <section aria-labelledby="h-mostrar">
+          <h2 id="h-mostrar">Mostrar</h2>
+          <div id="modes" class="chip-row" role="group" aria-labelledby="h-mostrar"></div>
+        </section>
+        <section class="mini-metronome" aria-labelledby="h-metro">
+          <h2 id="h-metro">Metrónomo</h2>
+          <div class="mini-tempo">
+            <button type="button" id="m-down" class="btn-round" aria-label="Bajar un BPM">−</button>
+            <div><output id="m-bpm" class="mini-bpm">100</output><span class="mini-unit">BPM</span></div>
+            <button type="button" id="m-up" class="btn-round" aria-label="Subir un BPM">+</button>
+            <button type="button" id="m-toggle" class="btn btn-large" aria-pressed="false">Iniciar</button>
+          </div>
+          <div id="m-beats" class="beats" aria-hidden="true"></div>
+          <div id="m-timesig" class="chip-row" role="group" aria-label="Compás"></div>
+          <a href="metronome.html">Más opciones</a>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">YourStudyo guarda tus datos solo en este navegador.</div>
+  </footer>
+  <script src="js/storage.js"></script>
+  <script src="js/metronome-engine.js"></script>
+  <script src="js/chords.js"></script>
+  <script src="js/fretboard.js"></script>
+</body>
+</html>

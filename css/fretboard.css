@@ -1,0 +1,25 @@
+/* This page also loads metronome.css (beat circles, round buttons, big button). */
+.fretboard-layout{display:grid;grid-template-columns:minmax(260px,1fr) 1fr;gap:var(--space-6);margin-top:var(--space-5);align-items:start}
+.diagram-panel{background:var(--surface);border:1px solid rgba(201,162,107,.25);border-radius:var(--radius-lg);padding:var(--space-4);text-align:center}
+.diagram-panel svg{width:100%;max-width:340px;margin-top:var(--space-3)}
+.side{display:flex;flex-direction:column;gap:var(--space-5)}
+.side h2{font-size:1.1rem;margin-bottom:var(--space-3)}
+.chip-row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.chip{background:var(--surface);color:var(--text);border:1px solid rgba(201,162,107,.4);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font:inherit;cursor:pointer;transition:border-color .15s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.mini-metronome{display:flex;flex-direction:column;gap:var(--space-3);background:var(--surface);border:1px solid rgba(201,162,107,.25);border-radius:var(--radius-lg);padding:var(--space-4)}
+.mini-metronome h2{margin-bottom:0}
+.mini-tempo{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.mini-bpm{font-family:var(--font-title);font-weight:600;font-size:2.25rem;line-height:1;font-variant-numeric:tabular-nums}
+.mini-unit{color:var(--muted);margin-left:var(--space-1)}
+.mini-metronome .btn-large{min-width:0;margin-left:auto;padding:var(--space-2) var(--space-4);font-size:1rem}
+.mini-metronome a{color:var(--muted);font-size:.9rem}
+/* text inside the chord diagram */
+.d-ring.root{stroke:var(--accent)}
+.d-text,.d-open,.d-fretno{font:600 9px var(--font-body);text-anchor:middle;dominant-baseline:central}
+.d-text{fill:var(--bg)}
+.d-open{fill:var(--text);font-size:7px}
+.d-open.root{fill:var(--accent)}
+.d-fretno{fill:var(--muted);font-size:8px;text-anchor:end}
+@media (max-width:760px){.fretboard-layout{grid-template-columns:1fr}}

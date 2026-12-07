@@ -1,0 +1,18 @@
+.btn{display:inline-block;background:var(--accent);color:#1e1a17;font-weight:600;padding:var(--space-3) var(--space-4);border-radius:var(--radius-sm);text-decoration:none;transition:filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.card{display:block;background:var(--surface);border:1px solid rgba(201,162,107,.25);border-radius:var(--radius-lg);padding:var(--space-4);text-decoration:none;transition:border-color .15s}
+.card:hover{border-color:var(--accent)}
+.card .icon{font-size:2rem;display:block;margin-bottom:var(--space-3)}
+.card h2{margin-bottom:var(--space-2)}
+.card p{color:var(--muted)}
+.placeholder p{color:var(--muted);margin-top:var(--space-3)}
+/* chord diagram (used in the hero now, and by the fretboard page later) */
+.d-board{fill:var(--wood)}
+.d-string{stroke:var(--string);stroke-width:1.5}
+.d-fret{stroke:var(--gold);stroke-width:1;opacity:.7}
+.d-nut{stroke:var(--string);stroke-width:5}
+.d-dot{fill:var(--text)}
+.d-root{fill:var(--accent)}
+.d-ring{fill:none;stroke:var(--text);stroke-width:2}
+.d-x{stroke:var(--muted);stroke-width:2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
