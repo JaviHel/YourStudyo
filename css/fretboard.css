@@ -23,3 +23,18 @@
 .d-open.root{fill:var(--accent)}
 .d-fretno{fill:var(--muted);font-size:8px;text-anchor:end}
 @media (max-width:760px){.fretboard-layout{grid-template-columns:1fr}}
+/* strumming pattern */
+.strum{margin-top:var(--space-6)}
+.strum h2{font-size:1.1rem;margin-bottom:var(--space-3)}
+.strum-grid{display:grid;grid-template-columns:repeat(var(--slots,8),minmax(0,1fr));gap:var(--space-2);max-width:calc(var(--slots,8) * 120px);margin-bottom:var(--space-3)}
+.slot{min-width:0;display:flex;flex-direction:column;align-items:center;gap:var(--space-1)}
+.slot-count{color:var(--muted)}
+.slot.on-beat .slot-count{color:var(--text);font-weight:600}
+.slot-btn{width:100%;padding:0;min-height:64px;background:var(--surface);color:var(--text);border:1px solid rgba(201,162,107,.4);border-radius:var(--radius-sm);font:inherit;font-size:clamp(1.25rem,4vw,1.9rem);cursor:pointer;transition:border-color .15s}
+.slot.on-beat .slot-btn{border-color:rgba(232,137,58,.6)}
+.slot-btn:hover{border-color:var(--accent)}
+.slot-btn[data-v="-"]{color:var(--muted)}
+.strum-help{margin-top:var(--space-5);color:var(--muted)}
+.strum-help h3{font-family:var(--font-title);font-size:1.1rem;color:var(--text);margin-bottom:var(--space-2)}
+.strum-help p+p{margin-top:var(--space-2)}
+@media (max-width:760px){.strum-grid{gap:var(--space-1)}}

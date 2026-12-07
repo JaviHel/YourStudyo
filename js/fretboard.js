@@ -5,17 +5,30 @@
   // ---- music math: notes are numbers 0-11 (C = 0), compared with mod 12 ----
   const TUNING = [4, 9, 2, 7, 11, 4]; // E A D G B E, low to high
   const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-  const INTERVALS = ["R", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "7-", "b7", "7"].map((x) => (x === "7-" ? "6" : x));
+  const INTERVALS = ["R", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"]; // by half-steps above the root
   const MODES = { dedos: "Dedos", notas: "Notas", intervalos: "Intervalos" };
+
+  // ---- strumming patterns: 2 slots per beat (eighth notes), one saved pattern per time signature ----
+  const STROKES = ["d", "u", "-"]; // down, up, silence
+  const SYMBOL = { d: "↓", u: "↑", "-": "−" };
+  const DESC = { d: "abajo", u: "arriba", "-": "silencio" };
+  const counts = (beats) => Array.from({ length: beats * 2 }, (_, i) => (i % 2 === 0 ? String(i / 2 + 1) : "y")); // 4/4: 1 y 2 y 3 y 4 y
+  const validPattern = (p, beats) => Array.isArray(p) && p.length === beats * 2 && p.every((v) => STROKES.includes(v));
+  const defaultPattern = (beats) => beats === 4
+    ? ["d", "-", "d", "u", "-", "u", "d", "u"]
+    : Array.from({ length: beats * 2 }, (_, i) => (i % 2 === 0 ? "d" : i % 4 === 3 ? "u" : "-"));
 
   // ---- diagram geometry (internal units; CSS scales the whole drawing) ----
   const FRETS = 4, X0 = 15, DX = 18, NUT_Y = 25, DY = 30;
 
   const $ = (id) => document.getElementById(id);
   const saved = YS.load("fretboard", {}) || {};
+  const patterns = saved.patterns && typeof saved.patterns === "object" ? { ...saved.patterns } : {};
+  if (!patterns[4] && validPattern(saved.pattern, 4)) patterns[4] = saved.pattern;
   const state = {
     chord: CHORDS.some((c) => c.name === saved.chord) ? saved.chord : CHORDS[0].name,
     mode: Object.keys(MODES).includes(saved.mode) ? saved.mode : "dedos",
+    patterns,
   };
   const save = () => YS.save("fretboard", { version: 1, ...state });
 
@@ -90,6 +103,61 @@
   chips($("chords"), CHORDS.map((c) => [c.name, c.name]), () => state.chord, (k) => { state.chord = k; save(); drawChord(); });
   chips($("modes"), Object.entries(MODES), () => state.mode, (k) => { state.mode = k; save(); drawChord(); });
   drawChord();
+
+  // ---- strumming pattern editor: the slots follow the metronome's time signature ----
+  const strum = $("strum");
+  const beatsNow = () => Metronome.state.beats;
+
+  function patternFor(beats) {
+    if (!validPattern(state.patterns[beats], beats)) state.patterns[beats] = defaultPattern(beats);
+    return state.patterns[beats];
+  }
+
+  function renderStrum() {
+    const pattern = patternFor(beatsNow()), labels = counts(beatsNow());
+    [...strum.querySelectorAll(".slot-btn")].forEach((b, i) => {
+      b.textContent = SYMBOL[pattern[i]];
+      b.dataset.v = pattern[i];
+      b.setAttribute("aria-label", `Casilla ${i + 1} (${labels[i]}): ${DESC[pattern[i]]}`);
+    });
+  }
+
+  function buildStrum() {
+    const labels = counts(beatsNow());
+    strum.style.setProperty("--slots", labels.length);
+    strum.innerHTML = "";
+    labels.forEach((label, i) => {
+      const slot = document.createElement("div");
+      slot.className = "slot" + (i % 2 === 0 ? " on-beat" : "");
+      slot.innerHTML = `<span class="slot-count">${label}</span><button type="button" class="slot-btn"></button>`;
+      slot.querySelector("button").addEventListener("click", () => { // each click: down, then up, then silence
+        const pattern = patternFor(beatsNow());
+        pattern[i] = STROKES[(STROKES.indexOf(pattern[i]) + 1) % STROKES.length];
+        save();
+        renderStrum();
+      });
+      strum.appendChild(slot);
+    });
+    renderStrum();
+  }
+
+  // The random pattern keeps the hand moving: down on the numbers, up on the "y". Each slot is strummed or skipped.
+  $("strum-random").addEventListener("click", () => {
+    const n = beatsNow();
+    state.patterns[n] = counts(n).map((_, i) => (i === 0 || Math.random() > 0.3 ? (i % 2 === 0 ? "d" : "u") : "-"));
+    save();
+    renderStrum();
+  });
+  $("strum-clear").addEventListener("click", () => {
+    const n = beatsNow();
+    state.patterns[n] = counts(n).map(() => "-");
+    save();
+    renderStrum();
+  });
+
+  let strumBeats = beatsNow();
+  Metronome.on("change", () => { if (strumBeats !== beatsNow()) { strumBeats = beatsNow(); buildStrum(); } });
+  buildStrum();
 
   // ---- mini metronome: same engine as the metronome page, fewer controls ----
   const M = Metronome, dots = $("m-beats");

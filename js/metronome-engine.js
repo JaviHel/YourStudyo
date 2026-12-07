@@ -7,7 +7,8 @@ const Metronome = (() => {
 
   const KEY = "metronome";
   const BPM_MIN = 30, BPM_MAX = 240, DEFAULT_BPM = 100;
-  const BEAT_OPTIONS = [2, 3, 4, 5, 6];
+  // const BEAT_OPTIONS = [2, 3, 4, 5, 6]; // 2/4, 5/4 and 6/4 are switched off for now
+  const BEAT_OPTIONS = [3, 4];
   const TICK_MS = 25, AHEAD_S = 0.1;
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
