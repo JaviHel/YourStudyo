@@ -15,6 +15,7 @@
 .mini-unit{color:var(--muted);margin-left:var(--space-1)}
 .mini-metronome .btn-large{min-width:0;margin-left:auto;padding:var(--space-2) var(--space-4);font-size:1rem}
 .mini-metronome a{color:var(--muted);font-size:.9rem}
+.mini-metronome input[type=range]{width:100%}
 /* text inside the chord diagram */
 .d-ring.root{stroke:var(--accent)}
 .d-text,.d-open,.d-fretno{font:600 9px var(--font-body);text-anchor:middle;dominant-baseline:central}
@@ -34,7 +35,11 @@
 .slot.on-beat .slot-btn{border-color:rgba(232,137,58,.6)}
 .slot-btn:hover{border-color:var(--accent)}
 .slot-btn[data-v="-"]{color:var(--muted)}
-.strum-help{margin-top:var(--space-5);color:var(--muted)}
-.strum-help h3{font-family:var(--font-title);font-size:1.1rem;color:var(--text);margin-bottom:var(--space-2)}
-.strum-help p+p{margin-top:var(--space-2)}
+.progression{margin-top:var(--space-5)}
+.help{margin-top:var(--space-4);color:var(--muted)}
+.help summary{cursor:pointer;color:var(--text);font-weight:600;padding-block:var(--space-1)}
+.help summary:hover{color:var(--accent)}
+.help p{margin-top:var(--space-2)}
 @media (max-width:760px){.strum-grid{gap:var(--space-1)}}
+/* a numbered box lights up on its metronome beat */
+.slot.playing .slot-btn{background:var(--accent);border-color:var(--accent);color:var(--bg)}

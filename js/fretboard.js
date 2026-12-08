@@ -18,6 +18,12 @@
     ? ["d", "-", "d", "u", "-", "u", "d", "u"]
     : Array.from({ length: beats * 2 }, (_, i) => (i % 2 === 0 ? "d" : i % 4 === 3 ? "u" : "-"));
 
+  // ---- chord progression: one chord per bar, "-" is a silent bar ----
+  const PROG_LEN = 4;
+  const shortName = (name) => name.split(" (")[0]; // "Dm (Re Menor)" -> "Dm"
+  const CYCLE = ["-", ...CHORDS.map((c) => c.name)]; // the order the clicks walk through
+  const defaultProgression = () => ["C", "Am", "F", "G"].map((x) => (CHORDS.find((c) => shortName(c.name) === x) || { name: "-" }).name);
+
   // ---- diagram geometry (internal units; CSS scales the whole drawing) ----
   const FRETS = 4, X0 = 15, DX = 18, NUT_Y = 25, DY = 30;
 
@@ -29,6 +35,9 @@
     chord: CHORDS.some((c) => c.name === saved.chord) ? saved.chord : CHORDS[0].name,
     mode: Object.keys(MODES).includes(saved.mode) ? saved.mode : "dedos",
     patterns,
+    progression: Array.isArray(saved.progression) && saved.progression.length === PROG_LEN
+      ? saved.progression.map((v) => (CYCLE.includes(v) ? v : "-"))
+      : defaultProgression(),
   };
   const save = () => YS.save("fretboard", { version: 1, ...state });
 
@@ -159,8 +168,59 @@
   Metronome.on("change", () => { if (strumBeats !== beatsNow()) { strumBeats = beatsNow(); buildStrum(); } });
   buildStrum();
 
+  // The numbered boxes light up on each metronome beat (the engine announces beat 0, 1, 2 ...).
+  Metronome.on("beat", (i) => [...strum.children].forEach((slot, j) => slot.classList.toggle("playing", i >= 0 && j === i * 2)));
+
+  // ---- chord progression editor: left click = next chord in the list, right click = previous ----
+  const prog = $("prog");
+  prog.style.setProperty("--slots", PROG_LEN);
+
+  function renderProg() {
+    [...prog.querySelectorAll(".slot-btn")].forEach((b, i) => {
+      const v = state.progression[i];
+      b.textContent = v === "-" ? "−" : shortName(v);
+      b.dataset.v = v === "-" ? "-" : "chord";
+      b.setAttribute("aria-label", `Compás ${i + 1}: ${v === "-" ? "silencio" : v}`);
+    });
+  }
+
+  state.progression.forEach((_, i) => {
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    slot.innerHTML = `<span class="slot-count">Compás ${i + 1}</span><button type="button" class="slot-btn"></button>`;
+    const step = (dir) => {
+      const at = CYCLE.indexOf(state.progression[i]);
+      state.progression[i] = CYCLE[(at + dir + CYCLE.length) % CYCLE.length];
+      save();
+      renderProg();
+    };
+    const button = slot.querySelector("button");
+    button.addEventListener("click", (e) => step(e.shiftKey ? -1 : 1)); // Shift + click goes back too, for keyboards
+    button.addEventListener("contextmenu", (e) => { e.preventDefault(); step(-1); });
+    prog.appendChild(slot);
+  });
+
+  $("prog-random").addEventListener("click", () => {
+    const names = CHORDS.map((c) => c.name), next = [];
+    for (let i = 0; i < PROG_LEN; i++) { // any chord from the list, but never the same one twice in a row
+      let pick;
+      do { pick = names[Math.floor(Math.random() * names.length)]; } while (names.length > 1 && pick === next[i - 1]);
+      next.push(pick);
+    }
+    state.progression = next;
+    save();
+    renderProg();
+  });
+  $("prog-clear").addEventListener("click", () => {
+    state.progression = state.progression.map(() => "-");
+    save();
+    renderProg();
+  });
+  renderProg();
+
   // ---- mini metronome: same engine as the metronome page, fewer controls ----
-  const M = Metronome, dots = $("m-beats");
+  const M = Metronome;
+  // const dots = $("m-beats"); // beat circles switched off: the strumming pattern lights up instead
   const refreshSig = chips($("m-timesig"), M.BEAT_OPTIONS.map((n) => [n, n + "/4"]), () => M.state.beats, (n) => M.setBeats(n));
 
   function renderMetronome() {
@@ -169,15 +229,17 @@
     $("m-toggle").textContent = s.running ? "Detener" : "Iniciar";
     $("m-toggle").classList.toggle("running", s.running);
     $("m-toggle").setAttribute("aria-pressed", s.running);
-    if (dots.children.length !== s.beats) {
-      dots.innerHTML = "";
-      for (let i = 0; i < s.beats; i++) dots.insertAdjacentHTML("beforeend", `<span class="beat${i === 0 ? " accent" : ""}"></span>`);
-    }
+    $("m-slider").value = s.bpm;
+    // if (dots.children.length !== s.beats) {
+    //   dots.innerHTML = "";
+    //   for (let i = 0; i < s.beats; i++) dots.insertAdjacentHTML("beforeend", `<span class="beat${i === 0 ? " accent" : ""}"></span>`);
+    // }
     refreshSig();
   }
 
   M.on("change", renderMetronome);
-  M.on("beat", (i) => [...dots.children].forEach((d, j) => d.classList.toggle("on", j === i)));
+  // M.on("beat", (i) => [...dots.children].forEach((d, j) => d.classList.toggle("on", j === i)));
+  $("m-slider").addEventListener("input", () => M.setBpm(Number($("m-slider").value))); // drag to change the tempo fast
   $("m-toggle").addEventListener("click", M.toggle);
   $("m-down").addEventListener("click", () => M.setBpm(M.state.bpm - 1));
   $("m-up").addEventListener("click", () => M.setBpm(M.state.bpm + 1));

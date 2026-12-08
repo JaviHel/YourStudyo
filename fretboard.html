@@ -51,7 +51,10 @@
             <button type="button" id="m-up" class="btn-round" aria-label="Subir un BPM">+</button>
             <button type="button" id="m-toggle" class="btn btn-large" aria-pressed="false">Iniciar</button>
           </div>
+          <input type="range" id="m-slider" min="30" max="240" value="100" aria-label="Tempo (BPM)">
+          <!-- Beat circles switched off: the strumming pattern lights up instead.
           <div id="m-beats" class="beats" aria-hidden="true"></div>
+          -->
           <div id="m-timesig" class="chip-row" role="group" aria-label="Compás"></div>
           <a href="metronome.html">Más opciones</a>
         </section>
@@ -65,12 +68,27 @@
         <button type="button" id="strum-random" class="chip">Patrón al azar</button>
         <button type="button" id="strum-clear" class="chip">Limpiar</button>
       </div>
-      <div class="strum-help">
-        <h3>Cómo funciona</h3>
-        <p>Cada casilla es media pulsación, y la cantidad de casillas sigue el compás del metrónomo: en 4/4 hay 8 y se cuenta «1 y 2 y 3 y 4 y», y en 3/4 hay 6 y se cuenta «1 y 2 y 3 y». Los números caen justo en los clics del metrónomo, y cada «y» cae en el medio entre dos clics. Cada compás guarda su propio patrón.</p>
+      <details class="help">
+        <summary>Cómo funciona el rasgueo</summary>
+        <p>Cada casilla es media pulsación, y la cantidad de casillas sigue el compás del metrónomo: en 4/4 hay 8 y se cuenta «1 y 2 y 3 y 4 y», y en 3/4 hay 6 y se cuenta «1 y 2 y 3 y». Los números caen justo en los clics del metrónomo, y cada «y» cae en el medio entre dos clics. Con el metrónomo andando, cada casilla numerada se ilumina en su clic. Cada compás guarda su propio patrón.</p>
         <p>Tocá una casilla para cambiarla: ↓ es púa hacia abajo, ↑ es púa hacia arriba y − es un silencio, donde la mano pasa sin tocar las cuerdas.</p>
         <p>Para sonar parejo, mantené la mano en movimiento constante: abajo en los números y arriba en las «y». El botón «Patrón al azar» arma ritmos que respetan esa regla. Probalo despacio, con un solo acorde y el metrónomo a 60 o 70 BPM.</p>
+      </details>
+    </section>
+
+    <section class="strum progression" aria-labelledby="h-progresion">
+      <h2 id="h-progresion">Progresión de acordes</h2>
+      <div id="prog" class="strum-grid" role="group" aria-label="Acordes de la progresión"></div>
+      <div class="chip-row strum-actions">
+        <button type="button" id="prog-random" class="chip">Acordes al azar</button>
+        <button type="button" id="prog-clear" class="chip">Limpiar</button>
       </div>
+      <details class="help">
+        <summary>Cómo funciona la progresión de acordes</summary>
+        <p>Cada casilla es un compás: tocás el patrón de rasgueo de arriba sobre ese acorde y después pasás a la casilla siguiente. Al llegar a la última, volvés a la primera.</p>
+        <p>Hacé clic en una casilla para avanzar al acorde siguiente de la lista, y clic derecho (o Shift + clic) para volver al anterior. − es un compás en silencio.</p>
+        <p>«Acordes al azar» completa las casillas con acordes de la lista, sin repetir el mismo dos veces seguidas. Empezá con dos acordes y sumá más de a poco: lo difícil es cambiar a tiempo, no tocar cada acorde.</p>
+      </details>
     </section>
   </main>
   <footer class="site-footer">
