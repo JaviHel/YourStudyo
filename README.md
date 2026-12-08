@@ -19,12 +19,12 @@ YourStudyo es un proyecto asistido: las ideas, el diseño y las decisiones son d
 
 ## Autoría
 
-- JaviHel: diseño y dirección del proyecto.
+- [javihel](https://github.com/javihel): diseño y dirección del proyecto.
 - Claude (Anthropic): asistencia en el diseño y en el código.
 
 ## Licencia
 
-Copyright (C) 2026 JaviHel
+Copyright (C) 2026 javihel
 
 YourStudyo es software libre. Podés usarlo, estudiarlo, copiarlo y modificarlo. Si distribuís una versión modificada, tenés que publicarla también como software libre, con su código fuente y bajo esta misma licencia. Se ofrece sin ninguna garantía.
 
