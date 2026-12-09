@@ -2,6 +2,9 @@
 .fretboard-layout{display:grid;grid-template-columns:minmax(260px,1fr) 1fr;gap:var(--space-6);margin-top:var(--space-5);align-items:start}
 .diagram-panel{background:var(--surface);border:1px solid rgba(201,162,107,.25);border-radius:var(--radius-lg);padding:var(--space-4);text-align:center}
 .diagram-panel svg{width:100%;max-width:340px;margin-top:var(--space-3)}
+.chord-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-4)}
+.chord-step{min-height:64px;background:var(--bg);color:var(--text);border:1px solid rgba(201,162,107,.4);border-radius:var(--radius-sm);font:inherit;font-size:2rem;cursor:pointer;transition:border-color .15s}
+.chord-step:hover{border-color:var(--accent)}
 .side{display:flex;flex-direction:column;gap:var(--space-5)}
 .side h2{font-size:1.1rem;margin-bottom:var(--space-3)}
 .chip-row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
@@ -43,3 +46,4 @@
 @media (max-width:760px){.strum-grid{gap:var(--space-1)}}
 /* a numbered box lights up on its metronome beat */
 .slot.playing .slot-btn{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+@media (max-width:760px){.progression .slot-count{font-size:.7rem;white-space:nowrap}}

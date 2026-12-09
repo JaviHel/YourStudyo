@@ -19,10 +19,10 @@
     : Array.from({ length: beats * 2 }, (_, i) => (i % 2 === 0 ? "d" : i % 4 === 3 ? "u" : "-"));
 
   // ---- chord progression: one chord per bar, "-" is a silent bar ----
-  const PROG_LEN = 4;
+  const PROG_LEN = 8; // eight bars
   const shortName = (name) => name.split(" (")[0]; // "Dm (Re Menor)" -> "Dm"
   const CYCLE = ["-", ...CHORDS.map((c) => c.name)]; // the order the clicks walk through
-  const defaultProgression = () => ["C", "Am", "F", "G"].map((x) => (CHORDS.find((c) => shortName(c.name) === x) || { name: "-" }).name);
+  const defaultProgression = () => ["C", "Am", "F", "G", "C", "Am", "F", "G"].map((x) => (CHORDS.find((c) => shortName(c.name) === x) || { name: "-" }).name);
 
   // ---- diagram geometry (internal units; CSS scales the whole drawing) ----
   const FRETS = 4, X0 = 15, DX = 18, NUT_Y = 25, DY = 30;
@@ -35,8 +35,8 @@
     chord: CHORDS.some((c) => c.name === saved.chord) ? saved.chord : CHORDS[0].name,
     mode: Object.keys(MODES).includes(saved.mode) ? saved.mode : "dedos",
     patterns,
-    progression: Array.isArray(saved.progression) && saved.progression.length === PROG_LEN
-      ? saved.progression.map((v) => (CYCLE.includes(v) ? v : "-"))
+    progression: Array.isArray(saved.progression) // an older, shorter save keeps its chords and gets silent bars after them
+      ? Array.from({ length: PROG_LEN }, (_, i) => (CYCLE.includes(saved.progression[i]) ? saved.progression[i] : "-"))
       : defaultProgression(),
   };
   const save = () => YS.save("fretboard", { version: 1, ...state });
@@ -109,7 +109,16 @@
     return refresh;
   }
 
-  chips($("chords"), CHORDS.map((c) => [c.name, c.name]), () => state.chord, (k) => { state.chord = k; save(); drawChord(); });
+  const refreshChords = chips($("chords"), CHORDS.map((c) => [c.name, c.name]), () => state.chord, (k) => { state.chord = k; save(); drawChord(); });
+  function stepChord(dir) { // the arrow buttons under the diagram: one chord at a time, wrapping around
+    const at = CHORDS.findIndex((c) => c.name === state.chord);
+    state.chord = CHORDS[(at + dir + CHORDS.length) % CHORDS.length].name;
+    save();
+    drawChord();
+    refreshChords();
+  }
+  $("chord-prev").addEventListener("click", () => stepChord(-1));
+  $("chord-next").addEventListener("click", () => stepChord(1));
   chips($("modes"), Object.entries(MODES), () => state.mode, (k) => { state.mode = k; save(); drawChord(); });
   drawChord();
 
