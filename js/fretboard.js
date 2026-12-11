@@ -28,6 +28,7 @@
   const FRETS = 4, X0 = 15, DX = 18, NUT_Y = 25, DY = 30;
 
   const $ = (id) => document.getElementById(id);
+  const { chips } = UI; // shared helper, see ui.js
   const saved = YS.load("fretboard", {}) || {};
   const patterns = saved.patterns && typeof saved.patterns === "object" ? { ...saved.patterns } : {};
   if (!patterns[4] && validPattern(saved.pattern, 4)) patterns[4] = saved.pattern;
@@ -92,21 +93,6 @@
     }
     $("diagram").innerHTML = `<svg viewBox="0 0 140 ${NUT_Y + DY * FRETS + 5}" role="img" aria-label="Diagrama del acorde ${chord.name}">${s}</svg>`;
     $("chord-title").textContent = chord.name;
-  }
-
-  // Row of toggle buttons. Returns a function that re-highlights the active one.
-  function chips(box, items, current, pick) {
-    items.forEach(([key, label]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip";
-      b.textContent = label;
-      b.addEventListener("click", () => { pick(key); refresh(); });
-      box.appendChild(b);
-    });
-    const refresh = () => [...box.children].forEach((b, i) => b.setAttribute("aria-pressed", items[i][0] === current()));
-    refresh();
-    return refresh;
   }
 
   const refreshChords = chips($("chords"), CHORDS.map((c) => [c.name, c.name]), () => state.chord, (k) => { state.chord = k; save(); drawChord(); });
@@ -227,36 +213,5 @@
   });
   renderProg();
 
-  // ---- mini metronome: same engine as the metronome page, fewer controls ----
-  const M = Metronome;
-  // const dots = $("m-beats"); // beat circles switched off: the strumming pattern lights up instead
-  const refreshSig = chips($("m-timesig"), M.BEAT_OPTIONS.map((n) => [n, n + "/4"]), () => M.state.beats, (n) => M.setBeats(n));
-
-  function renderMetronome() {
-    const s = M.state;
-    $("m-bpm").textContent = s.bpm;
-    $("m-toggle").textContent = s.running ? "Detener" : "Iniciar";
-    $("m-toggle").classList.toggle("running", s.running);
-    $("m-toggle").setAttribute("aria-pressed", s.running);
-    $("m-slider").value = s.bpm;
-    // if (dots.children.length !== s.beats) {
-    //   dots.innerHTML = "";
-    //   for (let i = 0; i < s.beats; i++) dots.insertAdjacentHTML("beforeend", `<span class="beat${i === 0 ? " accent" : ""}"></span>`);
-    // }
-    refreshSig();
-  }
-
-  M.on("change", renderMetronome);
-  // M.on("beat", (i) => [...dots.children].forEach((d, j) => d.classList.toggle("on", j === i)));
-  $("m-slider").addEventListener("input", () => M.setBpm(Number($("m-slider").value))); // drag to change the tempo fast
-  $("m-toggle").addEventListener("click", M.toggle);
-  $("m-down").addEventListener("click", () => M.setBpm(M.state.bpm - 1));
-  $("m-up").addEventListener("click", () => M.setBpm(M.state.bpm + 1));
-  document.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && !/^(BUTTON|SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) {
-      e.preventDefault();
-      M.toggle();
-    }
-  });
-  renderMetronome();
+  UI.miniMetronome(); // the mini metronome panel lives in ui.js, shared with the scales page
 })();

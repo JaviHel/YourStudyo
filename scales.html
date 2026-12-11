@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/metronome.css">
+  <link rel="stylesheet" href="css/fretboard.css">
+  <link rel="stylesheet" href="css/scales.css">
 </head>
 <body>
   <header class="site-header">
@@ -26,12 +29,60 @@
       </nav>
     </div>
   </header>
-  <main class="container placeholder">
+  <main class="container">
     <h1>Escalas</h1>
-    <p>Esta herramienta todavía está en construcción.</p>
+    <section class="scale-head" aria-live="polite">
+      <h2 id="scale-title"></h2>
+      <p id="scale-sub"></p>
+    </section>
+    <div id="board" class="scales-board"></div>
+    <div class="pos-nav">
+      <button type="button" id="pos-prev" class="chord-step" aria-label="Posición anterior">←</button>
+      <span id="pos-label" class="pos-label"></span>
+      <button type="button" id="pos-next" class="chord-step" aria-label="Posición siguiente">→</button>
+    </div>
+    <div class="scales-grid">
+      <div class="scales-controls">
+        <section aria-labelledby="h-raiz"><h2 id="h-raiz">Raíz</h2><div id="roots" class="chip-row" role="group" aria-labelledby="h-raiz"></div></section>
+        <section aria-labelledby="h-escala"><h2 id="h-escala">Escala</h2><div id="scales" class="chip-row" role="group" aria-labelledby="h-escala"></div></section>
+        <section aria-labelledby="h-ver"><h2 id="h-ver">Ver</h2><div id="views" class="chip-row" role="group" aria-labelledby="h-ver"></div></section>
+        <section aria-labelledby="h-rango"><h2 id="h-rango">Rango</h2><div id="ranges" class="chip-row" role="group" aria-labelledby="h-rango"></div></section>
+        <section aria-labelledby="h-mostrar"><h2 id="h-mostrar">Mostrar</h2><div id="modes" class="chip-row" role="group" aria-labelledby="h-mostrar"></div></section>
+        <section aria-labelledby="h-practicar">
+          <h2 id="h-practicar">Practicar</h2>
+          <div class="chip-row">
+            <button type="button" id="listen" class="chip">Escuchar</button>
+            <button type="button" id="guide" class="chip" aria-pressed="true">Guía con el metrónomo</button>
+          </div>
+        </section>
+      </div>
+      <section class="mini-metronome" aria-labelledby="h-metro">
+        <h2 id="h-metro">Metrónomo</h2>
+        <div class="mini-tempo">
+          <button type="button" id="m-down" class="btn-round" aria-label="Bajar un BPM">−</button>
+          <div><output id="m-bpm" class="mini-bpm">100</output><span class="mini-unit">BPM</span></div>
+          <button type="button" id="m-up" class="btn-round" aria-label="Subir un BPM">+</button>
+          <button type="button" id="m-toggle" class="btn btn-large" aria-pressed="false">Iniciar</button>
+        </div>
+        <input type="range" id="m-slider" min="30" max="240" value="100" aria-label="Tempo (BPM)">
+        <div id="m-timesig" class="chip-row" role="group" aria-label="Compás"></div>
+      </section>
+    </div>
+    <details class="help">
+      <summary>Cómo funcionan las escalas</summary>
+      <p>Elegí una raíz y una escala. La pentatónica mayor y la menor tienen las mismas notas y las mismas posiciones: la de La menor es igual a la de Do mayor. Lo único que cambia es cuál es la raíz, los puntos naranjas.</p>
+      <p>Una posición (o caja) es un lugar donde apoyar la mano, con dos notas por cuerda. Cada pentatónica tiene 5, y se repiten por todo el mástil. Cambiá de posición con las flechas.</p>
+      <p>«Ver» elige qué mostrar: «Posición» muestra solo la caja elegida, «Escala» suma todas las notas de la escala en el mástil, y «Todas las notas» marca además el resto, para aprender dónde está cada nota. «Una octava» muestra el recorrido desde una raíz hasta la siguiente.</p>
+      <p>Los dedos siguen la regla de un dedo por traste: el índice va en el primer traste de la caja. Con «Guía con el metrónomo», cada clic ilumina la nota siguiente, subiendo y bajando. «Escuchar» toca las notas, una por pulso, al tempo del metrónomo.</p>
+    </details>
   </main>
   <footer class="site-footer">
     <div class="container">YourStudyo guarda tus datos solo en este navegador.</div>
   </footer>
+  <script src="js/storage.js"></script>
+  <script src="js/metronome-engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/scales-math.js"></script>
+  <script src="js/scales.js"></script>
 </body>
 </html>

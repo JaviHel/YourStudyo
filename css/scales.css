@@ -1,0 +1,29 @@
+/* This page also loads fretboard.css (chips, big arrow buttons, mini metronome, help dropdown) and metronome.css. */
+.scale-head{margin-top:var(--space-4)}
+.scale-head h2{font-size:1.6rem}
+.scale-head p{color:var(--muted)}
+.scales-board{background:var(--surface);border:1px solid rgba(201,162,107,.25);border-radius:var(--radius-lg);padding:var(--space-4);margin-top:var(--space-3)}
+.scales-board svg{display:block;width:100%;height:auto}
+.pos-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--space-3);align-items:center;margin-top:var(--space-4)}
+.pos-label{font-family:var(--font-title);font-size:1.3rem;text-align:center;min-width:6ch}
+.scales-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:var(--space-6);margin-top:var(--space-5);align-items:start}
+.scales-controls{display:flex;flex-direction:column;gap:var(--space-4)}
+.scales-controls h2{font-size:1.1rem;margin-bottom:var(--space-2)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+/* notes drawn on the fretboard */
+.s-fretno{fill:var(--muted);font:600 12px var(--font-body);text-anchor:middle}
+.s-inlay{fill:rgba(243,235,224,.2)}
+.s-on circle{fill:var(--text)}
+.s-on.s-root circle{fill:var(--accent)}
+.s-dim circle{fill:rgba(243,235,224,.12);stroke:rgba(243,235,224,.4);stroke-width:1.5}
+.s-dim.s-root circle{fill:rgba(232,137,58,.2);stroke:var(--accent)}
+.s-ghost circle{fill:none;stroke:rgba(243,235,224,.2);stroke-width:1}
+.s-t{font:600 11px var(--font-body);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.s-t-on{fill:var(--bg)}
+.s-t-dim{fill:var(--muted);font-size:9px}
+.s-t-ghost{fill:rgba(243,235,224,.5);font-size:8px;font-weight:600}
+/* the note being played */
+.note.s-playing{transform-box:fill-box;transform-origin:center;transform:scale(1.35)}
+.note.s-playing circle{stroke:var(--accent);stroke-width:3}
+.note.s-playing.s-root circle{stroke:var(--text)}
+@media (max-width:900px){.scales-grid{grid-template-columns:1fr}}
