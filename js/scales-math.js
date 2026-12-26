@@ -28,7 +28,7 @@ const ScaleMath = (() => {
     // harmonic and melodic minor: the natural minor shapes, with these notes raised a half-step on the same string
 //    harmonic_minor: { name: "Menor armónica", steps: [0, 2, 3, 5, 7, 8, 11], from: "minor", raise: [10] },       // b7 -> 7
 //    melodic_minor: { name: "Menor melódica", steps: [0, 2, 3, 5, 7, 9, 11], from: "minor", raise: [8, 10] },     // b6 -> 6, b7 -> 7
-    // the modes of these scales can be added here later: same notes, different root
+    // the modes of these scales can be added here later: same notes, different root.
   };
 
   const mod12 = (n) => ((n % 12) + 12) % 12;
