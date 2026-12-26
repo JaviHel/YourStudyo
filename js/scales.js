@@ -1,7 +1,7 @@
 // scales.js: draws the horizontal fretboard and wires the controls. The music math is in scales-math.js.
 (function () {
   "use strict";
-  const { OPEN, NOTES, SPANISH, INTERVALS, FRETS, SCALES, allBoxes, octaveRun, fingerFor } = ScaleMath;
+  const { OPEN, NOTES, SPANISH, INTERVALS, FRETS, SCALES, allBoxes, octaveRun, fingerFor, shapesOnNeck } = ScaleMath;
   const { chips } = UI;
   const $ = (id) => document.getElementById(id);
   const board = $("board");
@@ -28,8 +28,10 @@
   }
 
   // The notes in the order you would play them: up, then back down (the two ends are not repeated).
+  // A pitch that exists on two strings is played once.
   function sequence() {
-    const up = current().sel.slice().sort((a, b) => a.pitch - b.pitch);
+    const seen = new Set();
+    const up = current().sel.slice().sort((a, b) => a.pitch - b.pitch || a.s - b.s).filter((c) => !seen.has(c.pitch) && seen.add(c.pitch));
     return up.concat(up.slice(1, -1).reverse());
   }
 
@@ -38,11 +40,23 @@
   const colX = (f) => (f === 0 ? X0 - 22 : X0 + (f - 0.5) * COL);
   const stringY = (s) => Y0 + (5 - s) * DY; // low E at the bottom, like looking down at your guitar
 
+  const SHAPE_COLORS = ["#5aa9e6", "#5ccf8a", "#a78bfa", "#f27ea8", "#46d1d1", "#d9c45a", "#9aa5b1"]; // one color per position
+
+  // A circle cut into equal slices: one color for each position that shares this note.
+  function disc(x, y, r, colors) {
+    if (colors.length === 1) return `<circle cx="${x}" cy="${y}" r="${r}" fill="${colors[0]}"/>`;
+    const point = (deg) => `${(x + r * Math.cos((deg * Math.PI) / 180)).toFixed(1)} ${(y + r * Math.sin((deg * Math.PI) / 180)).toFixed(1)}`;
+    return colors.map((c, i) => {
+      const a0 = -90 + (360 / colors.length) * i, a1 = a0 + 360 / colors.length;
+      return `<path d="M${x} ${y} L${point(a0)} A${r} ${r} 0 0 1 ${point(a1)} Z" fill="${c}"/>`;
+    }).join("");
+  }
+
   function draw() {
     const { scale, boxes, pos, cells, sel } = current();
     const fingerOf = fingerFor(cells);
     const key = (s, f) => s + ":" + f;
-    const inSel = new Set(sel.map((c) => key(c.s, c.fret))), inBox = new Set(cells.map((c) => key(c.s, c.fret)));
+    const selCells = new Map(sel.map((c) => [key(c.s, c.fret), c])), inBox = new Set(cells.map((c) => key(c.s, c.fret)));
     const top = Y0 - 20, bottom = Y0 + 5 * DY + 20, right = X0 + FRETS * COL;
 
     let svg = `<rect class="d-board" x="${X0}" y="${top}" width="${FRETS * COL}" height="${bottom - top}" rx="4"/>`;
@@ -52,28 +66,56 @@
     svg += `<line class="d-nut" x1="${X0}" y1="${top}" x2="${X0}" y2="${bottom}"/>`;
     for (let s = 0; s < 6; s++) svg += `<line class="d-string" style="stroke-width:${(2.6 - s * 0.3).toFixed(1)}px" x1="${X0 - 36}" y1="${stringY(s)}" x2="${right}" y2="${stringY(s)}"/>`;
 
-    const layers = { ghost: "", dim: "", on: "" }; // drawn in this order, so the highlighted notes end up on top
-    for (let s = 0; s < 6; s++) {
-      for (let f = 0; f <= FRETS; f++) {
-        const pitch = OPEN[s] + f, note = pitch % 12, iv = (note - state.root + 12) % 12, k = key(s, f);
-        const inScale = scale.steps.includes(iv), root = iv === 0 ? " s-root" : "";
-        let kind = null, text = "";
-        if (inSel.has(k)) {
-          kind = "on";
-          text = state.mode === "dedos" ? fingerOf(f) : state.mode === "notas" ? NOTES[note] : INTERVALS[iv];
-        } else if (inScale && (state.view !== "posicion" || (state.range === "octava" && inBox.has(k)))) {
-          kind = "dim";
-          text = state.mode === "notas" ? NOTES[note] : state.mode === "intervalos" ? INTERVALS[iv] : "";
-        } else if (!inScale && state.view === "todas") {
-          kind = "ghost";
-          text = state.mode === "notas" ? NOTES[note] : "";
+    const layers = { dim: "", on: "" }; // drawn in this order, so the highlighted notes end up on top
+    if (state.view === "todas") {
+      // Every position at once, each with its own color. A note shared by two positions is split in two colors,
+      // and its fingers are shown for both (like 4/2). The white halo marks the position you picked.
+      const where = new Map(); // "string:fret" -> the positions that use this note
+      shapesOnNeck(boxes).forEach((shape) => {
+        const fingers = fingerFor(shape.cells);
+        shape.cells.forEach((c) => {
+          if (c.fret > FRETS) return;
+          const k = key(c.s, c.fret);
+          if (!where.has(k)) where.set(k, []);
+          where.get(k).push({ pos: shape.pos, finger: fingers(c) });
+        });
+      });
+      where.forEach((list, k) => {
+        const [s, f] = k.split(":").map(Number), note = (OPEN[s] + f) % 12, iv = (note - state.root + 12) % 12;
+        const x = colX(f), y = stringY(s);
+        list.sort((a, b) => a.pos - b.pos);
+        const text = state.mode === "dedos" ? list.map((e) => e.finger).join("/") : state.mode === "notas" ? NOTES[note] : INTERVALS[iv];
+        layers.on += `<g class="note s-shape" data-k="${k}">`
+          + (list.some((e) => e.pos === pos) ? `<circle class="s-halo" cx="${x}" cy="${y}" r="16"/>` : "")
+          + disc(x, y, 12, list.map((e) => SHAPE_COLORS[e.pos % SHAPE_COLORS.length]))
+          + (iv === 0 ? `<circle class="s-rootring" cx="${x}" cy="${y}" r="12"/>` : "")
+          + `<text class="s-t s-t-on" style="font-size:${text.length > 3 ? 7 : 11}px" x="${x}" y="${y}">${text}</text></g>`;
+      });
+    } else {
+      for (let s = 0; s < 6; s++) {
+        for (let f = 0; f <= FRETS; f++) {
+          const note = (OPEN[s] + f) % 12, iv = (note - state.root + 12) % 12, k = key(s, f);
+          const inScale = scale.steps.includes(iv), root = iv === 0 ? " s-root" : "";
+          let kind = null, text = "";
+          if (selCells.has(k)) {
+            kind = "on";
+            text = state.mode === "dedos" ? fingerOf(selCells.get(k)) : state.mode === "notas" ? NOTES[note] : INTERVALS[iv];
+          } else if (inScale && (state.view === "escala" || (state.range === "octava" && inBox.has(k)))) {
+            kind = "dim";
+            text = state.mode === "notas" ? NOTES[note] : state.mode === "intervalos" ? INTERVALS[iv] : "";
+          }
+          if (!kind) continue;
+          const x = colX(f), y = stringY(s);
+          layers[kind] += `<g class="note s-${kind}${root}" data-k="${k}"><circle cx="${x}" cy="${y}" r="${kind === "on" ? 12 : 10}"/><text class="s-t s-t-${kind}" x="${x}" y="${y}">${text}</text></g>`;
         }
-        if (!kind) continue;
-        const r = { on: 12, dim: 10, ghost: 8 }[kind], x = colX(f), y = stringY(s);
-        layers[kind] += `<g class="note s-${kind}${root}" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r}"/><text class="s-t s-t-${kind}" x="${x}" y="${y}">${text}</text></g>`;
       }
     }
-    board.innerHTML = `<svg viewBox="0 0 ${right + 24} ${bottom + 20}" role="img" aria-label="Mástil con la ${SCALES[state.scale].name.toLowerCase()} de ${SPANISH[state.root]}">${svg}${layers.ghost}${layers.dim}${layers.on}</svg>`;
+    board.innerHTML = `<svg viewBox="0 0 ${right + 24} ${bottom + 20}" role="img" aria-label="Mástil con la ${SCALES[state.scale].name.toLowerCase()} de ${SPANISH[state.root]}">${svg}${layers.dim}${layers.on}</svg>`;
+
+    const legend = $("legend");
+    legend.hidden = state.view !== "todas";
+    legend.innerHTML = state.view !== "todas" ? "" : "Posiciones: " + boxes.map((_, i) =>
+      `<span class="legend-item${i === pos ? " is-sel" : ""}"><i style="background:${SHAPE_COLORS[i % SHAPE_COLORS.length]}"></i>${i + 1}</span>`).join("");
 
     const frets = cells.map((c) => c.fret);
     $("scale-title").textContent = `${scale.name} de ${SPANISH[state.root]}`;
@@ -138,7 +180,7 @@
 
   chips($("roots"), NOTES.map((n, i) => [i, n]), () => state.root, (v) => change({ root: v }));
   chips($("scales"), Object.entries(SCALES).map(([id, s]) => [id, s.name]), () => state.scale, (v) => change({ scale: v }));
-  chips($("views"), [["posicion", "Posición"], ["escala", "Escala"], ["todas", "Todas las notas"]], () => state.view, (v) => change({ view: v }));
+  chips($("views"), [["posicion", "Posición"], ["escala", "Escala"], ["todas", "Todas las posiciones"]], () => state.view, (v) => change({ view: v }));
   chips($("ranges"), [["caja", "Caja completa"], ["octava", "Una octava"]], () => state.range, (v) => change({ range: v }));
   chips($("modes"), [["dedos", "Dedos"], ["notas", "Notas"], ["intervalos", "Intervalos"]], () => state.mode, (v) => change({ mode: v }));
 

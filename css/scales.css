@@ -17,13 +17,20 @@
 .s-on.s-root circle{fill:var(--accent)}
 .s-dim circle{fill:rgba(243,235,224,.12);stroke:rgba(243,235,224,.4);stroke-width:1.5}
 .s-dim.s-root circle{fill:rgba(232,137,58,.2);stroke:var(--accent)}
-.s-ghost circle{fill:none;stroke:rgba(243,235,224,.2);stroke-width:1}
 .s-t{font:600 11px var(--font-body);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .s-t-on{fill:var(--bg)}
 .s-t-dim{fill:var(--muted);font-size:9px}
-.s-t-ghost{fill:rgba(243,235,224,.5);font-size:8px;font-weight:600}
 /* the note being played */
 .note.s-playing{transform-box:fill-box;transform-origin:center;transform:scale(1.35)}
 .note.s-playing circle{stroke:var(--accent);stroke-width:3}
 .note.s-playing.s-root circle{stroke:var(--text)}
 @media (max-width:900px){.scales-grid{grid-template-columns:1fr}}
+/* "all positions" view */
+.legend{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3);color:var(--muted)}
+.legend[hidden]{display:none}
+.legend-item{display:inline-flex;align-items:center;gap:var(--space-2);padding:2px 10px 2px 6px;border:1px solid transparent;border-radius:999px;color:var(--text)}
+.legend-item i{width:14px;height:14px;border-radius:50%}
+.legend-item.is-sel{border-color:var(--text)}
+.s-halo{fill:none;stroke:var(--text);stroke-width:2}
+.s-rootring{fill:none;stroke:var(--accent);stroke-width:3}
+.note.s-playing path{stroke:var(--text);stroke-width:2}
