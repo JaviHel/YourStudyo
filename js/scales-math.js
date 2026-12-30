@@ -5,7 +5,8 @@
 //   - a triad is a pentatonic box with the extra notes removed (major: no 2nd and 6th, minor: no 4th and b7),
 //   - a 7-note scale is a pentatonic box plus the notes the pentatonic lacks (major: the 4th and 7th), inside the same frets
 //     and also one fret below the box (so the hand can reach back, like the F on fret 1 in position 2 of C major),
-//   - harmonic and melodic minor are the natural minor with the 6th and/or 7th raised a half-step on the same string.
+//   - (harmonic and melodic minor, switched off for now: the natural minor with the 6th and/or 7th raised a half-step on the same string.)
+//   No pitch is ever repeated inside a position: a note one fret below the box is left out when the same note is already inside it.
 // So position 1, 2, 3, 4, 5 always sit on the same frets for a scale and its pentatonic.
 const ScaleMath = (() => {
   "use strict";
@@ -19,16 +20,17 @@ const ScaleMath = (() => {
   // steps: half-steps above the root. A scale with "base" takes its positions from that pentatonic.
   // perString only matters for the pentatonics themselves (they build the boxes).
   const SCALES = {
-    triad_major: { name: "Tríada mayor", steps: [0, 4, 7], base: "penta_major" },
-    triad_minor: { name: "Tríada menor", steps: [0, 3, 7], base: "penta_minor" },
     penta_major: { name: "Pentatónica mayor", steps: [0, 2, 4, 7, 9], perString: 2 },
     penta_minor: { name: "Pentatónica menor", steps: [0, 3, 5, 7, 10], perString: 2 },
+    triad_major: { name: "Tríada mayor", steps: [0, 4, 7], base: "penta_major" },
+    triad_minor: { name: "Tríada menor", steps: [0, 3, 7], base: "penta_minor" },
     major: { name: "Escala mayor", steps: [0, 2, 4, 5, 7, 9, 11], base: "penta_major" },
     minor: { name: "Escala menor", steps: [0, 2, 3, 5, 7, 8, 10], base: "penta_minor" },
-    // harmonic and melodic minor: the natural minor shapes, with these notes raised a half-step on the same string
-//    harmonic_minor: { name: "Menor armónica", steps: [0, 2, 3, 5, 7, 8, 11], from: "minor", raise: [10] },       // b7 -> 7
-//    melodic_minor: { name: "Menor melódica", steps: [0, 2, 3, 5, 7, 9, 11], from: "minor", raise: [8, 10] },     // b6 -> 6, b7 -> 7
-    // the modes of these scales can be added here later: same notes, different root.
+    // Harmonic and melodic minor are switched off until the main scales are ready (uncomment these two lines and the
+    // "from" block in allBoxes below). They use the natural minor shapes, with notes raised a half-step on the same string.
+    // harmonic_minor: { name: "Menor armónica", steps: [0, 2, 3, 5, 7, 8, 11], from: "minor", raise: [10] },       // b7 -> 7
+    // melodic_minor: { name: "Menor melódica", steps: [0, 2, 3, 5, 7, 9, 11], from: "minor", raise: [8, 10] },     // b6 -> 6, b7 -> 7
+    // the modes of these scales can be added here later: same notes, different root
   };
 
   const mod12 = (n) => ((n % 12) + 12) % 12;
@@ -80,13 +82,20 @@ const ScaleMath = (() => {
       if (isSubset) {
         cells = box.filter((c) => scale.steps.includes(mod12(c.pitch - root))); // remove the extra notes
       } else {
-        cells = []; // add the scale notes inside the box's frets, plus the notes the pentatonic lacks one fret below the box
+        cells = []; // add the scale notes inside the box's frets...
+        const taken = new Set();
         for (let s = 0; s < 6; s++) {
-          for (let f = Math.max(0, lo - 1); f <= hi; f++) {
-            const pitch = OPEN[s] + f, degree = mod12(pitch - root);
-            if (!scale.steps.includes(degree)) continue;
-            if (f >= lo || !base.steps.includes(degree)) cells.push({ s, fret: f, pitch });
+          for (let f = lo; f <= hi; f++) {
+            const pitch = OPEN[s] + f;
+            if (scale.steps.includes(mod12(pitch - root))) { cells.push({ s, fret: f, pitch }); taken.add(pitch); }
           }
+        }
+        if (lo > 0) { // ...plus the notes the pentatonic lacks one fret below the box, unless that same note is already in the position
+          for (let s = 0; s < 6; s++) {
+            const pitch = OPEN[s] + lo - 1, degree = mod12(pitch - root);
+            if (scale.steps.includes(degree) && !base.steps.includes(degree) && !taken.has(pitch)) cells.push({ s, fret: lo - 1, pitch });
+          }
+          cells.sort((a, b) => a.s - b.s || a.fret - b.fret);
         }
       }
       cells.span = box.span; // the hand stays where the pentatonic box puts it
@@ -96,13 +105,14 @@ const ScaleMath = (() => {
 
   // All the positions along the neck, from the lowest to the highest. Always 5.
   function allBoxes(root, scale) {
-    if (scale.from) { // same shapes as another scale, with some notes raised a half-step on their own string
-      return allBoxes(root, SCALES[scale.from]).map((cells) => {
-        const raised = cells.map((c) => (scale.raise.includes(mod12(c.pitch - root)) ? { ...c, fret: c.fret + 1, pitch: c.pitch + 1 } : c));
-        raised.span = cells.span;
-        return raised;
-      });
-    }
+    // (switched off with harmonic and melodic minor)
+    // if (scale.from) { // same shapes as another scale, with some notes raised a half-step on their own string
+    //   return allBoxes(root, SCALES[scale.from]).map((cells) => {
+    //     const raised = cells.map((c) => (scale.raise.includes(mod12(c.pitch - root)) ? { ...c, fret: c.fret + 1, pitch: c.pitch + 1 } : c));
+    //     raised.span = cells.span;
+    //     return raised;
+    //   });
+    // }
     return scale.base ? derivedBoxes(root, scale) : pentatonicBoxes(root, scale);
   }
 
